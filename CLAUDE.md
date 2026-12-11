@@ -31,6 +31,9 @@ When in doubt, do less and do it properly.
   No attributes except none. Strip everything else.
 - **Mock auth.** Seeded users (alice@, bob@, carol@ajaia.test). The login screen picks a user and the server
   sets a signed httpOnly cookie with the user id. No passwords. The README states this clearly.
+- **Seeding.** The seed runs on every `npm start` and must be idempotent. It upserts the 3 users by email.
+  Only if alice owns no documents, it creates one demo doc, "Welcome to Ajaia Docs", owned by alice and
+  shared with bob as editor. It never deletes or overwrites existing documents.
 - **Optimistic concurrency.** `documents.version` is an int. PATCH must send the version it edited.
   On a mismatch, return 409 and the client shows "This document changed elsewhere. Reload?"
 - **No real-time co-editing.** This is out of scope and documented as the next step (Yjs + TipTap collab).
@@ -112,15 +115,18 @@ Required, all in `server/tests`:
 
 ## Commands
 
-(Fill in after scaffolding.)
+```
+npm install                              # root, installs workspaces
+cp server/.env.example server/.env       # first time only (DATABASE_URL, PORT)
+npm run dev                              # server :3001 + Vite :5173 (proxies /api)
+npm test                                 # server tests (Vitest + Supertest)
+npm run typecheck                        # tsc --noEmit in both workspaces
+npm run db:reset                         # drop, migrate, seed (Prisma blocks this when run by an AI agent; human runs it)
+npm run build && npm start               # start = migrate deploy + idempotent seed + serve client/dist
+```
 
-```
-npm install          # root, installs workspaces
-npm run dev          # client + server concurrently
-npm test             # server tests
-npm run db:reset     # migrate + seed
-npm run build && npm start
-```
+Production: set `NODE_ENV=production`, `DATABASE_URL` (on the persistent volume), and `PORT` (host-provided, falls back to 3001).
+npm 11 blocks dependency install scripts by default; the needed ones (prisma, @prisma/*, esbuild) are approved in root `allowScripts`.
 
 ## Workflow for Claude
 

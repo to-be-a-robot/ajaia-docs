@@ -1,0 +1,31 @@
+{
+  "name": "server",
+  "private": true,
+  "type": "module",
+  "//": "Prisma is pinned to an exact 6.x on purpose: Prisma 7 requires a driver adapter and prisma.config.ts for SQLite, which adds setup this project doesn't need. prisma (CLI) is a runtime dependency because `start` runs `prisma migrate deploy`.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "start": "prisma migrate deploy && node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "prisma migrate reset --force"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "express": "^5.3.0",
+    "prisma": "6.19.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

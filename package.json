@@ -1,0 +1,28 @@
+{
+  "name": "ajaia-docs",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c blue,green \"npm -w server run dev\" \"npm -w client run dev\"",
+    "test": "npm -w server test",
+    "typecheck": "npm -w server run typecheck && npm -w client run typecheck",
+    "db:reset": "npm -w server run db:reset",
+    "build": "npm -w client run build && npm -w server run build",
+    "start": "npm -w server start"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true
+  }
+}
