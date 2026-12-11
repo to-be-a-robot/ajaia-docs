@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError } from 'zod';
 import type { ApiError, ErrorCode } from './types.js';
@@ -38,6 +39,9 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
     httpErr = err;
   } else if (err instanceof ZodError) {
     httpErr = badRequest(zodMessage(err));
+  } else if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+    // Record vanished between the access check and the write/read (e.g. deleted mid-request).
+    httpErr = notFound('Document not found');
   } else if (isBodyParserError(err, 'entity.too.large')) {
     httpErr = new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
   } else if (isBodyParserError(err, 'entity.parse.failed')) {

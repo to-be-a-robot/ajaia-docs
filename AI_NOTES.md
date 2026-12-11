@@ -19,6 +19,11 @@ Format: `phase | what AI did | what I kept / changed / rejected | how I verified
 | Phase 1 | Refused to bypass Prisma's block on agents running migrate reset | Kept. I ran the reset myself. | Ran it manually |
 | Phase 1 | Caught that my planning notes misquoted CLAUDE.md about seeding | Added an explicit Seeding section to CLAUDE.md | Read the updated file |
 | Phase 1 | Chose dependency versions on its own (TS 7, Vite 8) | Checked TS 7 compatibility before moving on | Typecheck + test run |
+| Phase 2 | Stopped twice when the phase-2 branch was cut from a main that didn't have Phase 1, instead of rebuilding on the wrong base | Kept. I fast-forwarded main myself the first time, then had it run the fast-forward + push. | git log graph showed Phase 1 on the branch |
+| Phase 2 | Proposed that every PATCH (including title-only renames) bumps the version | Changed: only contentHtml is version-checked and bumps it. Renames are last-write-wins. `version` required with contentHtml (400 otherwise). Updated CLAUDE.md to match. | Tests (a)–(d) for each rule |
+| Phase 2 | Wrote the API tests first and showed them before implementing (red run: login 404) | Kept, and added 5 more: viewer title-only 403, editor can save, stale mixed PATCH saves nothing, sanitizer on save, no/tampered cookie 401 | Red run before implementation, then green |
+| Phase 2 | Implemented auth, documents CRUD, shares API, getDocumentRole, Zod validation, one error handler, sanitize-html on save | Kept. Sanitizing landed in Phase 2 (not 6) because of the sanitizer test. | 22 tests pass, typecheck clean |
+| Phase 2 | Explained the compare-and-swap version check, and corrected an error in its own earlier summary about the 500 case | Kept the design. Added a P2025 → 404 mapping for the title-only edge case. | Traced the request path file by file. 22 tests pass. |
 
 ## Where AI materially sped things up
 
