@@ -34,8 +34,11 @@ When in doubt, do less and do it properly.
 - **Seeding.** The seed runs on every `npm start` and must be idempotent. It upserts the 3 users by email.
   Only if alice owns no documents, it creates one demo doc, "Welcome to Ajaia Docs", owned by alice and
   shared with bob as editor. It never deletes or overwrites existing documents.
-- **Optimistic concurrency.** `documents.version` is an int. PATCH must send the version it edited.
-  On a mismatch, return 409 and the client shows "This document changed elsewhere. Reload?"
+- **Optimistic concurrency (content only).** `documents.version` is an int that tracks `contentHtml` only.
+  - A PATCH that includes `contentHtml` must send the `version` it edited (missing → 400). The check and bump
+    are one atomic `updateMany where {id, version}`. On a mismatch, return 409 `VERSION_CONFLICT` and the client
+    shows "This document changed elsewhere. Reload?"
+  - A title-only PATCH needs no `version` and doesn't bump it. Renames are last-write-wins.
 - **No real-time co-editing.** This is out of scope and documented as the next step (Yjs + TipTap collab).
 
 ## Data model (Prisma)
@@ -60,7 +63,7 @@ The owner is `Document.ownerId`. Shares are for other users only.
 | GET    | /documents                                       | user                | returns `{ owned: [...], shared: [...] }`, sorted by updatedAt desc       |
 | POST   | /documents `{title?}`                            | user                | default title "Untitled document"                                         |
 | GET    | /documents/:id                                   | owner/editor/viewer | includes the caller's `role`                                              |
-| PATCH  | /documents/:id `{title?, contentHtml?, version}` | owner/editor        | 409 on version mismatch, returns the new version                          |
+| PATCH  | /documents/:id `{title?, contentHtml?, version?}` | owner/editor       | `version` required with contentHtml. 409 on mismatch. Returns the doc     |
 | DELETE | /documents/:id                                   | owner               |                                                                           |
 | POST   | /documents/import (multipart `file`)             | user                | .txt .md .docx only, max 2 MB, creates a new doc titled from the filename |
 | GET    | /documents/:id/shares                            | owner               |                                                                           |
@@ -107,8 +110,8 @@ The owner is `Document.ownerId`. Shares are for other users only.
 
 Required, all in `server/tests`:
 
-1. Owner can create, rename, and save. The version increments.
-2. Stale version → 409.
+1. Owner can create, rename, and save. A title-only rename keeps the version. A content save bumps it.
+2. Stale content version → 409. contentHtml without a version → 400.
 3. Sharing: Bob sees Alice's shared doc under `shared`. A viewer's PATCH → 403. Carol (no share) GET → 404.
 4. Import: a .md file with a heading and a list becomes the expected sanitized HTML. A .exe → 415.
 5. Sanitizer strips `<script>` and `onclick`.

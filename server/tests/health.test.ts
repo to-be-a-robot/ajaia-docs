@@ -12,6 +12,6 @@ describe('GET /api/health', () => {
   it('returns a JSON 404 for unknown API routes', async () => {
     const res = await request(createApp()).get('/api/nope');
     expect(res.status).toBe(404);
-    expect(res.body).toEqual({ error: { code: 'not_found', message: 'Not found' } });
+    expect(res.body).toEqual({ error: { code: 'NOT_FOUND', message: 'Not found' } });
   });
 });
