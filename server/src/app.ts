@@ -1,24 +1,29 @@
+import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { ApiError, HealthResponse } from './types.js';
+import { sessionSecret } from './auth.js';
+import { apiNotFound, errorHandler } from './errors.js';
+import { authRouter } from './routes/auth.js';
+import { documentsRouter } from './routes/documents.js';
+import { usersRouter } from './routes/users.js';
+import type { HealthResponse } from './types.js';
 
 const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url));
 
 export function createApp(): Express {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+  app.use(cookieParser(sessionSecret()));
 
   app.get('/api/health', (_req, res) => {
     const body: HealthResponse = { ok: true };
     res.json(body);
   });
-
-  // Unknown API routes get a JSON 404, never the SPA's index.html.
-  app.use('/api', (_req, res) => {
-    const body: ApiError = { error: { code: 'not_found', message: 'Not found' } };
-    res.status(404).json(body);
-  });
+  app.use('/api/auth', authRouter);
+  app.use('/api/users', usersRouter);
+  app.use('/api/documents', documentsRouter);
+  app.use('/api', apiNotFound);
 
   if (process.env.NODE_ENV === 'production' && existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST));
@@ -29,5 +34,6 @@ export function createApp(): Express {
     });
   }
 
+  app.use(errorHandler);
   return app;
 }

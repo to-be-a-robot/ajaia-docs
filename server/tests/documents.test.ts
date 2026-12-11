@@ -51,6 +51,32 @@ describe('documents: create, rename, save', () => {
     expect(reread.body.document).toMatchObject({ contentHtml: '<p>first</p>', version: 2 });
   });
 
+  it('a mixed PATCH with a stale version returns 409 and saves neither title nor content', async () => {
+    const id = await createDoc(alice, 'Original');
+    await alice.patch(`/api/documents/${id}`).send({ contentHtml: '<p>v2</p>', version: 1 });
+
+    const res = await alice
+      .patch(`/api/documents/${id}`)
+      .send({ title: 'Renamed', contentHtml: '<p>stale</p>', version: 1 });
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual(errorShape('VERSION_CONFLICT'));
+
+    const reread = await alice.get(`/api/documents/${id}`);
+    expect(reread.body.document).toMatchObject({ title: 'Original', contentHtml: '<p>v2</p>', version: 2 });
+  });
+
+  it('sanitizes contentHtml on save (strips <script> and onclick)', async () => {
+    const id = await createDoc(alice);
+    const dirty = '<p onclick="x()">hi</p><script>alert(1)</script>';
+
+    const res = await alice.patch(`/api/documents/${id}`).send({ contentHtml: dirty, version: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body.document.contentHtml).toBe('<p>hi</p>');
+
+    const reread = await alice.get(`/api/documents/${id}`);
+    expect(reread.body.document.contentHtml).toBe('<p>hi</p>');
+  });
+
   it('(d) contentHtml without a version returns 400', async () => {
     const id = await createDoc(alice);
 
