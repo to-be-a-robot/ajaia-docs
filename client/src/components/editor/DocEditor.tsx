@@ -4,10 +4,10 @@ import { useAutosave } from '../../hooks/useAutosave';
 import { useDocTitle } from '../../hooks/useDocTitle';
 import { editorExtensions } from '../../lib/editorExtensions';
 import type { DocumentDto } from '../../shared';
-import { SaveStatus } from './SaveStatus';
+import { DocHeader } from './DocHeader';
 import { SaveStoppedBanner } from './SaveStoppedBanner';
-import { TitleInput } from './TitleInput';
 import { Toolbar } from './Toolbar';
+import { ViewOnlyBanner } from './ViewOnlyBanner';
 
 interface Props {
   doc: DocumentDto;
@@ -50,16 +50,23 @@ export function DocEditor({ doc, onReload }: Props) {
 
   return (
     <article className="doc">
-      <header className="doc-header">
-        <TitleInput title={title} onRename={rename} readOnly={isViewer} locked={stopped} />
-        {!isViewer && <SaveStatus status={autosave.status} />}
-      </header>
-      {/* Stays mounted when saving stops, just disabled, so the layout doesn't jump. */}
-      {editor && !isViewer && <Toolbar editor={editor} disabled={stopped} />}
+      <DocHeader
+        doc={doc}
+        title={title}
+        onRename={rename}
+        locked={isViewer || stopped}
+        saveStatus={isViewer ? null : autosave.status}
+        pauseAutosave={autosave.pause}
+        resumeAutosave={autosave.resume}
+      />
+      {/* Viewers and stopped saves get the same inert toolbar, so the layout never jumps. */}
+      {editor && <Toolbar editor={editor} disabled={isViewer || stopped} />}
+      {isViewer && <ViewOnlyBanner ownerName={doc.owner.name} />}
       {stopped && editor && (
         <SaveStoppedBanner
           kind={autosave.status === 'conflict' ? 'conflict' : 'blocked'}
           message={autosave.message}
+          reason={autosave.reason}
           getText={() => editor.getText({ blockSeparator: '\n\n' })}
           onReload={onReload}
         />

@@ -199,4 +199,34 @@ describe('AutosaveController', () => {
     await vi.advanceTimersByTimeAsync(60000);
     expect(save).toHaveBeenCalledTimes(1);
   });
+
+  it('a 404 (access revoked) goes to blocked with reason noAccess and stops saving', async () => {
+    const { controller, save, type, respond } = setup();
+
+    type('<p>a</p>');
+    await vi.advanceTimersByTimeAsync(800);
+    await respond({ kind: 'blocked', reason: 'noAccess', message: 'You no longer have access to this document.' });
+    expect(controller.getState()).toMatchObject({ status: 'blocked', reason: 'noAccess' });
+
+    type('<p>ab</p>');
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('pause() stops saving without flushing; resume() saves what is still unsaved', async () => {
+    const { controller, save, calls, type, respond } = setup();
+
+    type('<p>a</p>');
+    controller.pause();
+    await controller.flush(); // e.g. unmount while deleting
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(save).not.toHaveBeenCalled();
+
+    controller.resume();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(calls[0]).toMatchObject({ html: '<p>a</p>', version: 1 });
+    await respond({ kind: 'saved', version: 2 });
+    expect(controller.getState()).toMatchObject({ status: 'saved', version: 2 });
+  });
 });

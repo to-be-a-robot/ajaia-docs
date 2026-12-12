@@ -6,16 +6,14 @@ interface Props {
   title: string;
   /** Saves the rename (title-only PATCH). Rejects on failure. */
   onRename: (input: string) => Promise<void>;
-  /** Viewer: render as plain text. */
-  readOnly: boolean;
-  /** Saving stopped (conflict/blocked): same input, but it can't be edited. */
+  /** Viewer, or saving stopped (conflict/blocked): same input, but it can't be edited. */
   locked?: boolean;
 }
 
 // The default title shows as placeholder text, so the input looks empty and inviting.
 const display = (title: string) => (title === DEFAULT_DOCUMENT_TITLE ? '' : title);
 
-export function TitleInput({ title, onRename, readOnly, locked = false }: Props) {
+export function TitleInput({ title, onRename, locked = false }: Props) {
   const [draft, setDraft] = useState(display(title));
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +26,6 @@ export function TitleInput({ title, onRename, readOnly, locked = false }: Props)
   useEffect(() => {
     if (!editing) setDraft(display(title));
   }, [title, editing]);
-
-  if (readOnly) return <h1 className="doc-title-text">{title}</h1>;
 
   async function commit(value: string) {
     try {

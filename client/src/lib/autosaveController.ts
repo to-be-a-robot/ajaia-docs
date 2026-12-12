@@ -8,10 +8,13 @@
 
 export type AutosaveStatus = 'saved' | 'dirty' | 'saving' | 'error' | 'conflict' | 'blocked';
 
+/** Why saving was blocked, when the UI should react differently (e.g. 'noAccess' links home). */
+export type BlockedReason = 'noAccess';
+
 export type SaveOutcome =
   | { kind: 'saved'; version: number }
   | { kind: 'conflict' }
-  | { kind: 'blocked'; message: string }
+  | { kind: 'blocked'; message: string; reason?: BlockedReason }
   | { kind: 'retry' };
 
 export interface AutosaveState {
@@ -20,6 +23,7 @@ export interface AutosaveState {
   version: number;
   /** Server message when blocked. */
   message: string | null;
+  reason: BlockedReason | null;
 }
 
 export interface AutosaveOptions {
@@ -44,12 +48,14 @@ export class AutosaveController {
   private savedHtml: string;
   private status: AutosaveStatus = 'saved';
   private message: string | null = null;
+  private reason: BlockedReason | null = null;
   private inFlight = false;
   private queued = false;
   private debounceTimer: Timer | null = null;
   private retryTimer: Timer | null = null;
   private retryAttempt = 0;
   private disposed = false;
+  private paused = false;
   private readonly debounceMs: number;
   private readonly backoffMs: (attempt: number) => number;
 
@@ -61,7 +67,7 @@ export class AutosaveController {
   }
 
   getState(): AutosaveState {
-    return { status: this.status, version: this.version, message: this.message };
+    return { status: this.status, version: this.version, message: this.message, reason: this.reason };
   }
 
   /** Call on every editor change. Restarts the debounce. */
@@ -108,6 +114,20 @@ export class AutosaveController {
     return this.inFlight || this.readHtml() !== this.savedHtml;
   }
 
+  /** Stop saving without flushing (e.g. while deleting the doc). Keeps the version. */
+  pause(): void {
+    this.paused = true;
+    this.clearDebounce();
+    this.clearRetry();
+  }
+
+  /** Undo pause(): save whatever is still unsaved. */
+  resume(): void {
+    if (!this.paused) return;
+    this.paused = false;
+    if (this.readHtml() !== this.savedHtml) void this.flush();
+  }
+
   /** Stop timers. An in-flight request may finish, but nothing new starts. */
   dispose(): void {
     this.disposed = true;
@@ -138,6 +158,7 @@ export class AutosaveController {
         this.stop('conflict', null);
         return;
       case 'blocked':
+        this.reason = outcome.reason ?? null;
         this.stop('blocked', outcome.message);
         return;
       case 'retry': {
@@ -164,7 +185,7 @@ export class AutosaveController {
   }
 
   private isStopped(): boolean {
-    return this.disposed || this.status === 'conflict' || this.status === 'blocked';
+    return this.disposed || this.paused || this.status === 'conflict' || this.status === 'blocked';
   }
 
   private readHtml(): string {
