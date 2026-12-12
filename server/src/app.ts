@@ -13,6 +13,9 @@ const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url))
 
 export function createApp(): Express {
   const app = express();
+  // Railway terminates TLS at one proxy hop. Trust exactly that hop so req.secure / req.protocol
+  // reflect the original HTTPS request (and X-Forwarded-For can't be spoofed past it).
+  if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser(sessionSecret()));
 
