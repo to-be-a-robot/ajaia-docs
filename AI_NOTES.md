@@ -47,7 +47,7 @@ Format: `phase | what AI did | what I kept / changed / rejected | how I verified
 
 ### How I Verified the Work
 - **Plan before code:** Each phase started with a written plan that I reviewed before approving implementation. I kept the specification in `CLAUDE.md` to prevent the AI from drifting beyond the requirements.
-- **Tests first:** For the API and import phases, I committed failing tests before starting implementation.
-- **Understanding the code, not just accepting it:** I asked for file-by-file walkthroughs of critical paths, including the compare-and-swap save logic and autosave controller.
+- **Tests first:** For the API phase, I committed failing tests before implementation (0de6a24). For import, I reviewed the failing test run before approving the implementation.
+- **Understanding the code, not just accepting it:** I asked for file-by-file walkthroughs of critical paths, including the compare-and-swap save logic.
 - **Manual end-to-end checks:** Tested conflicts and user roles using two windows (normal and incognito), offline saves and retries, and imports using real files.
 - **Production check:** Before submitting, I tested the live deployment in an incognito window using each seeded user account.
