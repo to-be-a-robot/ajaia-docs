@@ -54,21 +54,21 @@ The owner is `Document.ownerId`. Shares are for other users only.
 
 ## API (all under /api, JSON, cookie auth)
 
-| Method | Path                                             | Who                 | Notes                                                                     |
-| ------ | ------------------------------------------------ | ------------------- | ------------------------------------------------------------------------- |
-| POST   | /auth/login `{email}`                            | anyone              | sets cookie                                                               |
-| POST   | /auth/logout                                     | user                |                                                                           |
-| GET    | /auth/me                                         | user                |                                                                           |
-| GET    | /users                                           | user                | for the share picker (seeded users only)                                  |
-| GET    | /documents                                       | user                | returns `{ owned: [...], shared: [...] }`, sorted by updatedAt desc       |
-| POST   | /documents `{title?}`                            | user                | default title "Untitled document"                                         |
-| GET    | /documents/:id                                   | owner/editor/viewer | includes the caller's `role`                                              |
-| PATCH  | /documents/:id `{title?, contentHtml?, version?}` | owner/editor       | `version` required with contentHtml. 409 on mismatch. Returns the doc     |
-| DELETE | /documents/:id                                   | owner               |                                                                           |
-| POST   | /documents/import (multipart `file`)             | user                | .txt .md .docx only, max 2 MB, creates a new doc titled from the filename |
-| GET    | /documents/:id/shares                            | owner               |                                                                           |
-| POST   | /documents/:id/shares `{email, role}`            | owner               | upsert. Cannot share with self. Unknown email returns 400.                |
-| DELETE | /documents/:id/shares/:userId                    | owner               | revoke                                                                    |
+| Method | Path                                              | Who                 | Notes                                                                     |
+| ------ | ------------------------------------------------- | ------------------- | ------------------------------------------------------------------------- |
+| POST   | /auth/login `{email}`                             | anyone              | sets cookie                                                               |
+| POST   | /auth/logout                                      | user                |                                                                           |
+| GET    | /auth/me                                          | user                |                                                                           |
+| GET    | /users                                            | user                | for the share picker (seeded users only)                                  |
+| GET    | /documents                                        | user                | returns `{ owned: [...], shared: [...] }`, sorted by updatedAt desc       |
+| POST   | /documents `{title?}`                             | user                | default title "Untitled document"                                         |
+| GET    | /documents/:id                                    | owner/editor/viewer | includes the caller's `role`                                              |
+| PATCH  | /documents/:id `{title?, contentHtml?, version?}` | owner/editor        | `version` required with contentHtml. 409 on mismatch. Returns the doc     |
+| DELETE | /documents/:id                                    | owner               |                                                                           |
+| POST   | /documents/import (multipart `file`)              | user                | .txt .md .docx only, max 2 MB, creates a new doc titled from the filename |
+| GET    | /documents/:id/shares                             | owner               |                                                                           |
+| POST   | /documents/:id/shares `{email, role}`             | owner               | upsert. Cannot share with self. Unknown email returns 400.                |
+| DELETE | /documents/:id/shares/:userId                     | owner               | revoke                                                                    |
 
 ### Access rules (centralize in one helper, `getDocumentRole(userId, docId)`)
 
@@ -129,7 +129,7 @@ npm run build && npm start               # start = migrate deploy + idempotent s
 ```
 
 Production: set `NODE_ENV=production`, `DATABASE_URL` (on the persistent volume), and `PORT` (host-provided, falls back to 3001).
-npm 11 blocks dependency install scripts by default; the needed ones (prisma, @prisma/*, esbuild) are approved in root `allowScripts`.
+npm 11 blocks dependency install scripts by default; the needed ones (prisma, @prisma/\*, esbuild) are approved in root `allowScripts`.
 
 ## Workflow for Claude
 
@@ -140,8 +140,8 @@ npm 11 blocks dependency install scripts by default; the needed ones (prisma, @p
 
 ## Phases
 
-- [ ] 1. Scaffold workspaces, Prisma schema, seed, health route
-- [ ] 2. Auth (mock) + documents CRUD + access helper + tests 1–3
+- [x] 1. Scaffold workspaces, Prisma schema, seed, health route
+- [x] 2. Auth (mock) + documents CRUD + access helper + tests 1–3
 - [ ] 3. Client: login, doc list (owned/shared), create
 - [ ] 4. Editor: TipTap toolbar, title rename, autosave, 409 handling
 - [ ] 5. Sharing UI + viewer read-only mode

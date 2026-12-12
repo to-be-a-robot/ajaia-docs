@@ -1,10 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-
-export const SEED_USERS = [
-  { email: 'alice@ajaia.test', name: 'Alice' },
-  { email: 'bob@ajaia.test', name: 'Bob' },
-  { email: 'carol@ajaia.test', name: 'Carol' },
-] as const;
+import { SEED_USERS } from './seedUsers.js';
 
 const WELCOME_HTML =
   '<h1>Welcome to Ajaia Docs</h1>' +

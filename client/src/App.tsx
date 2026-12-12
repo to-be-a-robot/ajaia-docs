@@ -1,23 +1,27 @@
-import { useEffect, useState } from 'react';
-import type { HealthResponse } from '../../server/src/types';
+import { Route, Routes } from 'react-router';
+import { RequireAuth } from './auth/RequireAuth';
+import { Layout } from './components/Layout';
+import { DocListPage } from './pages/DocListPage';
+import { DocPage } from './pages/DocPage';
+import { LoginPage } from './pages/LoginPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-type Status = 'checking' | 'ok' | 'down';
-
-// Phase 1 placeholder: proves the client can reach the API (via the Vite proxy in dev).
 export function App() {
-  const [status, setStatus] = useState<Status>('checking');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => (res.ok ? (res.json() as Promise<HealthResponse>) : Promise.reject()))
-      .then((body) => setStatus(body.ok ? 'ok' : 'down'))
-      .catch(() => setStatus('down'));
-  }, []);
-
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>
-      <h1>Ajaia Docs</h1>
-      <p>API status: {status}</p>
-    </main>
+    <Routes>
+      {/* Must stay outside RequireAuth, or an anonymous user would loop. */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<DocListPage />} />
+        <Route path="doc/:id" element={<DocPage />} />
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }
