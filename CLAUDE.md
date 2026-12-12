@@ -142,7 +142,7 @@ npm 11 blocks dependency install scripts by default; the needed ones (prisma, @p
 
 - [x] 1. Scaffold workspaces, Prisma schema, seed, health route
 - [x] 2. Auth (mock) + documents CRUD + access helper + tests 1–3
-- [ ] 3. Client: login, doc list (owned/shared), create
+- [x] 3. Client: login, doc list (owned/shared), create
 - [ ] 4. Editor: TipTap toolbar, title rename, autosave, 409 handling
 - [ ] 5. Sharing UI + viewer read-only mode
 - [ ] 6. Import endpoint + UI + tests 4–5

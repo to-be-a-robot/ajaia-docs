@@ -51,6 +51,16 @@ describe('documents: create, rename, save', () => {
     expect(reread.body.document).toMatchObject({ contentHtml: '<p>first</p>', version: 2 });
   });
 
+  it('a content PATCH that also carries a title (auto-title) saves both and bumps the version', async () => {
+    const id = await createDoc(alice);
+
+    const res = await alice
+      .patch(`/api/documents/${id}`)
+      .send({ title: 'Meeting notes', contentHtml: '<p>Meeting notes</p>', version: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body.document).toMatchObject({ title: 'Meeting notes', contentHtml: '<p>Meeting notes</p>', version: 2 });
+  });
+
   it('a mixed PATCH with a stale version returns 409 and saves neither title nor content', async () => {
     const id = await createDoc(alice, 'Original');
     await alice.patch(`/api/documents/${id}`).send({ contentHtml: '<p>v2</p>', version: 1 });

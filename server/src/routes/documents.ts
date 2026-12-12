@@ -2,6 +2,7 @@ import type { Document, User } from '@prisma/client';
 import { Router } from 'express';
 import { requireDocumentRole } from '../access.js';
 import { currentUser, requireUser, toUserDto } from '../auth.js';
+import { DEFAULT_DOCUMENT_TITLE } from '../constants.js';
 import { prisma } from '../db.js';
 import { versionConflict } from '../errors.js';
 import { sanitizeContent } from '../sanitize.js';
@@ -65,7 +66,7 @@ documentsRouter.get('/', async (req, res) => {
 documentsRouter.post('/', async (req, res) => {
   const { title } = createDocBody.parse(req.body ?? {});
   const doc = await prisma.document.create({
-    data: { title: title ?? 'Untitled document', ownerId: currentUser(req).id },
+    data: { title: title ?? DEFAULT_DOCUMENT_TITLE, ownerId: currentUser(req).id },
     include: { owner: true },
   });
   const body: DocumentResponse = { document: toDto(doc, 'owner') };
