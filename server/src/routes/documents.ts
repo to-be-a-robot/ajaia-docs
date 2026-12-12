@@ -1,37 +1,15 @@
-import type { Document, User } from '@prisma/client';
 import { Router } from 'express';
 import { requireDocumentRole } from '../access.js';
-import { currentUser, requireUser, toUserDto } from '../auth.js';
+import { currentUser, requireUser } from '../auth.js';
 import { DEFAULT_DOCUMENT_TITLE } from '../constants.js';
 import { prisma } from '../db.js';
 import { versionConflict } from '../errors.js';
 import { sanitizeContent } from '../sanitize.js';
-import type {
-  DocumentDto,
-  DocumentListResponse,
-  DocumentResponse,
-  DocumentSummary,
-  Role,
-} from '../types.js';
+import { toDto, toSummary } from '../dto.js';
+import type { DocumentListResponse, DocumentResponse, Role } from '../types.js';
 import { createDocBody, docParams, updateDocBody } from '../validation.js';
+import { importDocument } from './import.js';
 import { sharesRouter } from './shares.js';
-
-type DocWithOwner = Document & { owner: User };
-
-const toSummary = (doc: DocWithOwner, role: Role): DocumentSummary => ({
-  id: doc.id,
-  title: doc.title,
-  updatedAt: doc.updatedAt.toISOString(),
-  owner: toUserDto(doc.owner),
-  role,
-});
-
-const toDto = (doc: DocWithOwner, role: Role): DocumentDto => ({
-  ...toSummary(doc, role),
-  contentHtml: doc.contentHtml,
-  version: doc.version,
-  createdAt: doc.createdAt.toISOString(),
-});
 
 async function loadDocument(id: string, role: Role): Promise<DocumentResponse> {
   const doc = await prisma.document.findUniqueOrThrow({ where: { id }, include: { owner: true } });
@@ -72,6 +50,8 @@ documentsRouter.post('/', async (req, res) => {
   const body: DocumentResponse = { document: toDto(doc, 'owner') };
   res.status(201).json(body);
 });
+
+documentsRouter.post('/import', ...importDocument);
 
 documentsRouter.get('/:id', async (req, res) => {
   const { id } = docParams.parse(req.params);

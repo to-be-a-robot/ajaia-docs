@@ -24,6 +24,7 @@ Format: `phase | what AI did | what I kept / changed / rejected | how I verified
 | Phase 2 | Wrote the API tests first and showed them before implementing (red run: login 404) | Kept, and added 5 more: viewer title-only 403, editor can save, stale mixed PATCH saves nothing, sanitizer on save, no/tampered cookie 401 | Red run before implementation, then green |
 | Phase 2 | Implemented auth, documents CRUD, shares API, getDocumentRole, Zod validation, one error handler, sanitize-html on save | Kept. Sanitizing landed in Phase 2 (not 6) because of the sanitizer test. | 22 tests pass, typecheck clean |
 | Phase 2 | Explained the compare-and-swap version check, and corrected an error in its own earlier summary about the 500 case | Kept the design. Added a P2025 → 404 mapping for the title-only edge case. | Traced the request path file by file. 22 tests pass. |
+| Phase 6 | Found that browsers send .md files as octet-stream, which would have rejected real uploads with 415. Flagged a Prisma CLI audit finding instead of force-upgrading. | Accepted octet-stream when the extension matches. Kept Prisma 6, since the vulnerable CLI only runs at deploy time. | A test for the octet-stream case. I checked the audit finding only affects the deploy-time CLI. |
 
 ## Where AI materially sped things up
 

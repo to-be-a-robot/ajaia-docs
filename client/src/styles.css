@@ -207,3 +207,14 @@ a.btn { display: inline-block; text-decoration: none; }
 .access-controls { display: flex; align-items: center; gap: 0.25rem; }
 .access-error { flex-basis: 100%; margin: 0; font-size: 0.85rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Doc list actions + import helper */
+.page-header { align-items: flex-start; gap: 1.5rem; }
+.page-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+.page-buttons { display: flex; gap: 0.5rem; }
+.helper-text { margin: 0; max-width: 22rem; font-size: 0.8rem; line-height: 1.4; color: var(--muted); text-align: right; }
+@media (max-width: 560px) {
+  .page-header { flex-direction: column; }
+  .page-actions { align-items: flex-start; }
+  .helper-text { text-align: left; }
+}

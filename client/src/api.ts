@@ -39,11 +39,16 @@ function isErrorBody(data: unknown): data is ApiErrorBody {
 async function request<T>(method: string, path: string, body: unknown, opts: RequestOptions = {}): Promise<T> {
   let res: Response;
   try {
+    // FormData goes as-is so the browser sets the multipart boundary; everything else is JSON.
+    const isForm = body instanceof FormData;
     res = await fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers:
+        body === undefined || isForm
+          ? { Accept: 'application/json' }
+          : { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', "Can't reach the server. Check your connection and try again.");
@@ -67,4 +72,5 @@ export const api = {
   post: <T>(path: string, body?: unknown, opts?: RequestOptions) => request<T>('POST', path, body ?? {}, opts),
   patch: <T>(path: string, body: unknown, opts?: RequestOptions) => request<T>('PATCH', path, body, opts),
   delete: (path: string, opts?: RequestOptions) => request<void>('DELETE', path, undefined, opts),
+  upload: <T>(path: string, form: FormData, opts?: RequestOptions) => request<T>('POST', path, form, opts),
 };
