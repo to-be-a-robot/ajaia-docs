@@ -26,16 +26,28 @@ Format: `phase | what AI did | what I kept / changed / rejected | how I verified
 | Phase 2 | Explained the compare-and-swap version check, and corrected an error in its own earlier summary about the 500 case | Kept the design. Added a P2025 → 404 mapping for the title-only edge case. | Traced the request path file by file. 22 tests pass. |
 | Phase 6 | Found that browsers send .md files as octet-stream, which would have rejected real uploads with 415. Flagged a Prisma CLI audit finding instead of force-upgrading. | Accepted octet-stream when the extension matches. Kept Prisma 6, since the vulnerable CLI only runs at deploy time. | A test for the octet-stream case. I checked the audit finding only affects the deploy-time CLI. |
 
-## Where AI materially sped things up
+## AI Workflow Note
 
--
+### Tools Used
+- **Claude Code** (terminal in VS Code): Used for implementation, tests, refactoring, and deployment configuration.
+- **Claude** (chat): Used for planning, scoping, and independently reviewing Claude Code's plans before approving them.
 
-## What I changed or rejected (and why)
+### Where AI Materially Sped Up the Work
+- **Scaffolding and boilerplate:** Set up workspaces, Prisma schema, Express configuration, and React routing in minutes instead of spending an hour on initial setup.
+- **Tests:** Helped draft API and import test suites, covering 64 tests in total, including the generated `.docx` fixture.
+- **Library details:** Identified that TipTap v3's StarterKit includes strike, link, and horizontal rule extensions, which our sanitizer would silently strip when saving. I used this to align the editor schema with the server's allowlist.
+- **Debugging environment issues:** Helped investigate the Prisma 7 setup cost, npm 11 install-script blocking, multer's non-ASCII filename bug, and missing dev dependencies in Railway's production build.
 
--
+### What I Changed or Rejected
+- **Versioning rule:** Claude initially proposed incrementing the version on every PATCH request. I changed this so only content saves are version-checked. Otherwise, renaming a title could cause a conflict with the user's own autosave.
+- **Test coverage:** I added five tests that were missing. The most important checked that a viewer couldn't rename a document through the title-only path, which bypasses the version check.
+- **UX from manual testing:** The editor body wasn't easy to discover, and the title was in the wrong place. I specified a Docs-style layout, automatic titling from the first line, and a "Copy my version" option for resolving conflicts.
+- **Scope:** I removed drag-and-drop import and the AI assistant panel to stay within the deadline. I also kept the Delete action visually less prominent than Share.
+- **Deployment:** The first Railway build failed because `npm ci` conflicted with the platform's cache. I reviewed the logs, identified the issue, and changed the build command.
 
-## How I verified correctness, UX and reliability
-
-- Automated: API tests (access rules, 409 conflicts, import, sanitizer) run before every commit
-- Manual: walked through each flow as Alice, Bob and Carol in separate browsers
-- Code review: read every generated file before committing
+### How I Verified the Work
+- **Plan before code:** Each phase started with a written plan that I reviewed before approving implementation. I kept the specification in `CLAUDE.md` to prevent the AI from drifting beyond the requirements.
+- **Tests first:** For the API and import phases, I committed failing tests before starting implementation.
+- **Understanding the code, not just accepting it:** I asked for file-by-file walkthroughs of critical paths, including the compare-and-swap save logic and autosave controller.
+- **Manual end-to-end checks:** Tested conflicts and user roles using two windows (normal and incognito), offline saves and retries, and imports using real files.
+- **Production check:** Before submitting, I tested the live deployment in an incognito window using each seeded user account.
