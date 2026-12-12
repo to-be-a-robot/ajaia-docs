@@ -9,7 +9,7 @@
 | Architecture note   | [ARCHITECTURE.md](ARCHITECTURE.md): design, trade-offs, status, next steps |
 | AI workflow note    | [AI_WORKFLOW.md](AI_WORKFLOW.md)                                           |
 | Raw AI log          | [AI_NOTES.md](AI_NOTES.md), kept while building                            |
-| Walkthrough video   | [VIDEO_URL.txt](VIDEO_URL.txt)                                             |
+| Walkthrough video   | https://www.loom.com/share/7add5072aa8d49ddaaba8e0174719be5 (also in [VIDEO_URL.txt](VIDEO_URL.txt)) |
 | Live app            | https://ajaia-docs-production-2b1893e3.up.railway.app                      |
 | Demo accounts       | `alice@ajaia.test`, `bob@ajaia.test`, `carol@ajaia.test` (mock auth, no passwords) |
 

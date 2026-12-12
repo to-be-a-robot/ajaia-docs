@@ -5,6 +5,8 @@ autosave, import `.txt` / `.md` / `.docx` files, and share documents with other 
 
 **Live app:** https://ajaia-docs-production-2b1893e3.up.railway.app
 
+**Walkthrough video:** https://www.loom.com/share/7add5072aa8d49ddaaba8e0174719be5
+
 More detail: [ARCHITECTURE.md](ARCHITECTURE.md) (design, trade-offs, status) · [AI_WORKFLOW.md](AI_WORKFLOW.md) (how I used AI)
 
 ## Demo logins
